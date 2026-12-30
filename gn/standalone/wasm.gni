@@ -18,8 +18,10 @@ import("../wasm_vars.gni")
 em_config = rebase_path(".emscripten", "")
 if (is_mac_host) {
   emsdk_dir = rebase_path("//buildtools/mac/emsdk", "")
+  wasi_sdk_dir = rebase_path("//buildtools/mac/wasi-sdk", "")
 } else {
   emsdk_dir = rebase_path("//buildtools/linux64/emsdk", "")
+  wasi_sdk_dir = rebase_path("//buildtools/linux64/wasi-sdk", "")
 }
 
 # Defines a WASM library target.
@@ -35,7 +37,7 @@ template("wasm_lib") {
   assert(invoker.name + "_wasm" == target_name)
   _lib_name = invoker.name
   _is_memory64 = defined(invoker.is_memory64) && invoker.is_memory64
-  if (is_wasm) {
+  if (is_wasm_emscripten) {
     # Defaults: worker-only, no Emscripten FS. Callers opt in via
     # enable_web_environment / enable_filesystem.
     _enable_web = defined(invoker.enable_web_environment) &&
@@ -194,7 +196,7 @@ template("wasm_lib") {
       sources = [ "//gn/standalone/wasm_typescript_declaration.d.ts" ]
       outputs = [ "$root_out_dir/$_lib_name.d.ts" ]
     }
-  } else {  # is_wasm
+  } else {  # is_wasm_emscripten
     not_needed(invoker, "*")
   }
 
@@ -209,5 +211,74 @@ template("wasm_lib") {
       ":${_lib_name}.js($_wasm_32_or_64_toolchain)",
       ":${_lib_name}.wasm($_wasm_32_or_64_toolchain)",
     ]
+  }
+}  # template
+
+# Defines a WASI library target. Produces a standalone .wasm module, with no JS
+# wrapper, which runs on any WASI preview 1 runtime (e.g. wasmtime).
+# The module is a WASI "reactor": rather than running main(), the host must call
+# the exported _initialize() once, which runs the C++ static constructors, and
+# can then call the other exported functions.
+template("wasi_lib") {
+  assert(defined(invoker.name))
+
+  # If the name is foo the target_name must be foo_wasi.
+  assert(invoker.name + "_wasi" == target_name)
+  _lib_name = invoker.name
+  if (is_wasi) {
+    _target_ldflags = [
+      "-lwasi-emulated-getpid",
+      "-lwasi-emulated-mman",
+      "-lwasi-emulated-process-clocks",
+      "-lwasi-emulated-signal",
+      "-mexec-model=reactor",
+
+      # Keep the memory limits in sync with wasm_lib above.
+      "-Wl,--initial-memory=33554432",  # 32 MB
+      "-Wl,--max-memory=4294967296",  # 4 GB
+      "-Wl,-z,stack-size=2097152",  # 2 MB
+
+      # Allow the host to add its callbacks to the function table.
+      "-Wl,--export-table",
+      "-Wl,--growable-table",
+
+      # By default clang runs any wasm-opt it finds in the PATH.
+      "--no-wasm-opt",
+    ]
+    if (is_debug) {
+      _target_ldflags += [
+        "-g",
+        "-O0",
+      ]
+    } else {
+      _target_ldflags += [
+        "-g2",  # Required for getting C++ symbol names.
+        "-O3",
+      ]
+    }
+
+    _vars_to_forward = [
+      "cflags",
+      "defines",
+      "deps",
+      "includes",
+      "sources",
+      "include_dirs",
+      "public_configs",
+      "testonly",
+      "visibility",
+    ]
+
+    executable("${_lib_name}.wasm") {
+      forward_variables_from(invoker, _vars_to_forward)
+      ldflags = _target_ldflags
+      output_extension = ""
+    }
+  } else {
+    not_needed(invoker, "*")
+  }
+
+  group(target_name) {
+    deps = [ ":${_lib_name}.wasm($wasi_toolchain)" ]
   }
 }  # template

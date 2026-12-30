@@ -63,7 +63,6 @@ perfetto_component("base") {
     "string_utils.cc",
     "string_view.cc",
     "string_view_splitter.cc",
-    "temp_file.cc",
     "thread_checker.cc",
     "thread_utils.cc",
     "time.cc",
@@ -81,6 +80,11 @@ perfetto_component("base") {
       "thread_task_runner.cc",
       "unix_task_runner.cc",
     ]
+  }
+
+  # WASI has no temporary files: wasi-libc lacks mkstemp() and mkdtemp().
+  if (!is_wasi) {
+    sources += [ "temp_file.cc" ]
   }
 
   if (_subprocess_supported) {

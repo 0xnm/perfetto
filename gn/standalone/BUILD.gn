@@ -388,11 +388,24 @@ config("default") {
   }
 
   if (is_wasm) {
-    # -msimd128 enables WASM SIMD128 and is safe for all WASM targets. -mavx2
-    # lets x86 AVX2 intrinsics compile, emulated on top of SIMD128.
-    cflags += [
-      "-msimd128",
-      "-mavx2",
+    # -msimd128 enables WASM SIMD128 and is safe for all WASM targets.
+    cflags += [ "-msimd128" ]
+  }
+
+  if (is_wasm_emscripten) {
+    # -mavx2 lets x86 AVX2 intrinsics compile, emulated on top of SIMD128. The
+    # emulation headers are part of Emscripten, wasi-sdk doesn't have them.
+    cflags += [ "-mavx2" ]
+  }
+
+  if (is_wasi) {
+    # Opt into the wasi-libc emulation of these POSIX APIs. The matching
+    # libraries are linked by the wasi_lib() template in wasm.gni.
+    defines += [
+      "_WASI_EMULATED_GETPID",
+      "_WASI_EMULATED_MMAN",
+      "_WASI_EMULATED_PROCESS_CLOCKS",
+      "_WASI_EMULATED_SIGNAL",
     ]
   }
 

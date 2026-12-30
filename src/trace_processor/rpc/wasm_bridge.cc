@@ -14,15 +14,21 @@
  * limitations under the License.
  */
 
-#include <emscripten/emscripten.h>
-
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
 
+#include "perfetto/base/build_config.h"
 #include "perfetto/base/compiler.h"
 #include "src/trace_processor/rpc/rpc.h"
+
+#if PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
+#define PERFETTO_WASM_EXPORT(name) __attribute__((export_name(#name)))
+#else
+#include <emscripten/emscripten.h>
+#define PERFETTO_WASM_EXPORT(name) EMSCRIPTEN_KEEPALIVE
+#endif
 
 namespace perfetto::trace_processor {
 
@@ -43,13 +49,14 @@ PERFETTO_NO_INLINE void OutOfMemoryHandler() {
 }  // namespace
 
 // +---------------------------------------------------------------------------+
-// | Exported functions called by the JS/TS running in the worker.             |
+// | Exported functions called by the JS/TS running in the worker, or by the   |
+// | host of the WASI runtime. The comments below refer to both as JS.         |
 // +---------------------------------------------------------------------------+
 extern "C" {
 
 // Returns the address JS must write the first request into.
-uint8_t* EMSCRIPTEN_KEEPALIVE
-trace_processor_rpc_init(RpcResponseFn* RpcResponseFn, uint32_t);
+PERFETTO_WASM_EXPORT(trace_processor_rpc_init)
+uint8_t* trace_processor_rpc_init(RpcResponseFn* RpcResponseFn, uint32_t);
 uint8_t* trace_processor_rpc_init(RpcResponseFn* resp_function,
                                   uint32_t max_write_size) {
   // Usually OOMs manifest as a failure in dlmalloc() -> sbrk() ->
@@ -76,7 +83,8 @@ uint8_t* trace_processor_rpc_init(RpcResponseFn* resp_function,
 
 // Returning the next address rather than taking one keeps this to a single
 // JS->Wasm call per request: JS knows where to write before it knows the size.
-uint8_t* EMSCRIPTEN_KEEPALIVE trace_processor_on_rpc_request(uint32_t);
+PERFETTO_WASM_EXPORT(trace_processor_on_rpc_request)
+uint8_t* trace_processor_on_rpc_request(uint32_t);
 uint8_t* trace_processor_on_rpc_request(uint32_t size) {
   g_pending_request->EndRequest(size);
   *g_pending_request = g_rpc_stream->BeginRequest(g_max_write_size);
