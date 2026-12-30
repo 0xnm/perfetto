@@ -28,7 +28,8 @@ ClockSnapshotVector CaptureClockSnapshots() {
     !PERFETTO_BUILDFLAG(PERFETTO_OS_WIN) &&     \
     !PERFETTO_BUILDFLAG(PERFETTO_OS_FREEBSD) && \
     !PERFETTO_BUILDFLAG(PERFETTO_OS_NACL) &&    \
-    !PERFETTO_BUILDFLAG(PERFETTO_OS_QNX)
+    !PERFETTO_BUILDFLAG(PERFETTO_OS_QNX) &&     \
+    !PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
   struct {
     clockid_t id;
     protos::pbzero::BuiltinClock type;

@@ -49,6 +49,11 @@ if (enable_perfetto_ui) {
     is_memory64 = true
     deps = trace_processor_wasm_deps
   }
+
+  wasi_lib("trace_processor_wasi") {
+    name = "trace_processor"
+    deps = trace_processor_wasm_deps
+  }
 }
 
 # Depended upon by Chrome to do proto -> JSON conversion of traces.

@@ -36,7 +36,8 @@
 #include <mach/thread_act.h>
 #endif
 
-#if PERFETTO_BUILDFLAG(PERFETTO_OS_WASM)
+#if PERFETTO_BUILDFLAG(PERFETTO_OS_WASM) && \
+    !PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
 #include <emscripten/emscripten.h>
 #endif
 
@@ -193,7 +194,13 @@ inline TimeNanos GetProcessCPUTimeNs() {
 #elif PERFETTO_BUILDFLAG(PERFETTO_OS_WASM)
 
 inline TimeNanos GetWallTimeNs() {
+#if PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
+  struct timespec ts = {};
+  PERFETTO_CHECK(clock_gettime(CLOCK_MONOTONIC, &ts) == 0);
+  return FromPosixTimespec(ts);
+#else
   return TimeNanos(static_cast<uint64_t>(emscripten_get_now()) * 1000000);
+#endif
 }
 
 inline TimeNanos GetWallTimeRawNs() {

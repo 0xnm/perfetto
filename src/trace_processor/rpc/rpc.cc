@@ -29,6 +29,7 @@
 #include <utility>
 #include <vector>
 
+#include "perfetto/base/build_config.h"
 #include "perfetto/base/logging.h"
 #include "perfetto/base/status.h"
 #include "perfetto/base/task_runner.h"
@@ -1104,6 +1105,11 @@ base::Status Rpc::Export(TraceProcessor::ExportFormat format,
 }
 
 base::Status Rpc::ExportSqlite(const ExportCallback& callback) {
+#if PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
+  // The export needs a temporary file (see below), which WASI doesn't support.
+  base::ignore_result(callback);
+  return base::ErrStatus("SQLite export is not supported on WASI");
+#else
   // SQLite export needs random-access output, so the server materializes the
   // database in a server-controlled temporary file and streams the bytes back
   // to the client. The client never names a path on the server, so this does
@@ -1136,6 +1142,7 @@ base::Status Rpc::ExportSqlite(const ExportCallback& callback) {
                              /*has_more=*/true));
   }
   return callback(nullptr, 0, /*has_more=*/false);
+#endif
 }
 
 void Rpc::RestoreInitialTables() {

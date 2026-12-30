@@ -61,16 +61,20 @@ PagedMemory PagedMemory::Allocate(size_t req_size, int flags) {
     return PagedMemory();
   PERFETTO_CHECK(ptr);
   char* usable_region = reinterpret_cast<char*>(ptr) + GuardSize();
-#else   // PERFETTO_BUILDFLAG(PERFETTO_OS_WIN)
+#else  // PERFETTO_BUILDFLAG(PERFETTO_OS_WIN)
   void* ptr = mmap(nullptr, outer_size, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (ptr == MAP_FAILED && (flags & kMayFail))
     return PagedMemory();
   PERFETTO_CHECK(ptr && ptr != MAP_FAILED);
   char* usable_region = reinterpret_cast<char*>(ptr) + GuardSize();
+#if !PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
+  // No guard pages on WASI: the mprotect() emulated by wasi-libc fails for
+  // anything other than PROT_READ | PROT_WRITE.
   int res = mprotect(ptr, GuardSize(), PROT_NONE);
   res |= mprotect(usable_region + rounded_up_size, GuardSize(), PROT_NONE);
   PERFETTO_CHECK(res == 0);
+#endif  // !PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
 #endif  // PERFETTO_BUILDFLAG(PERFETTO_OS_WIN)
 
   auto memory = PagedMemory(usable_region, req_size);

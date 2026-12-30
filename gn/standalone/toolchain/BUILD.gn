@@ -482,6 +482,19 @@ wasm_toolchain("wasm") {
 wasm_toolchain("wasm_memory64") {
 }
 
+# Builds standalone modules for WASI runtimes (no JS), using wasi-sdk rather
+# than Emscripten.
+gcc_like_toolchain("wasi") {
+  # wasi_sdk_dir is defined in wasm.gni.
+  cpu = host_cpu
+  os = host_os
+  ar = "$wasi_sdk_dir/bin/llvm-ar"
+  cc = "$wasi_sdk_dir/bin/clang --target=wasm32-wasip1"
+  cxx = "$wasi_sdk_dir/bin/clang++ --target=wasm32-wasip1"
+  sysroot = "$wasi_sdk_dir/share/wasi-sysroot"
+  strip = ""
+}
+
 # This is used both for MSVC anc clang-cl. clang-cl cmdline interface pretends
 # to be MSVC's cl.exe.
 toolchain("msvc") {

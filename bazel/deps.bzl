@@ -139,7 +139,7 @@ def perfetto_deps():
         git_repository,
         name = "com_google_absl",
         remote = "https://chromium.googlesource.com/external/github.com/abseil/abseil-cpp.git",
-        commit = "76bb24329e8bf5f39704eb10d21b9a80befa7c81",
+        commit = "255c84dadd029fd8ad25c5efb5933e47beaa00c7",
     )
 
 def _add_repo_if_not_existing(repo_rule, name, **kwargs):

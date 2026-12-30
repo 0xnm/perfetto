@@ -146,6 +146,7 @@ config("abseil_config") {
       "-Wno-double-promotion",
       "-Wno-thread-safety-negative",
       "-Wno-used-but-marked-unused",
+      "-Wno-deprecated-attributes",
       "-Wno-deprecated-declarations",
     ]
   }
@@ -252,6 +253,8 @@ source_set("abseil_cpp") {
     "abseil-cpp/absl/debugging/failure_signal_handler.h",
     "abseil-cpp/absl/debugging/internal/address_is_readable.cc",
     "abseil-cpp/absl/debugging/internal/address_is_readable.h",
+    "abseil-cpp/absl/debugging/internal/borrowed_fixup_buffer.cc",
+    "abseil-cpp/absl/debugging/internal/borrowed_fixup_buffer.h",
     "abseil-cpp/absl/debugging/internal/decode_rust_punycode.cc",
     "abseil-cpp/absl/debugging/internal/demangle.cc",
     "abseil-cpp/absl/debugging/internal/demangle.h",
@@ -304,8 +307,6 @@ source_set("abseil_cpp") {
     "abseil-cpp/absl/hash/internal/city.h",
     "abseil-cpp/absl/hash/internal/hash.cc",
     "abseil-cpp/absl/hash/internal/hash.h",
-    "abseil-cpp/absl/hash/internal/low_level_hash.cc",
-    "abseil-cpp/absl/hash/internal/low_level_hash.h",
 
     # log
     "abseil-cpp/absl/log/absl_check.h",
@@ -470,7 +471,6 @@ source_set("abseil_cpp") {
     "abseil-cpp/absl/strings/str_replace.h",
     "abseil-cpp/absl/strings/str_split.cc",
     "abseil-cpp/absl/strings/str_split.h",
-    "abseil-cpp/absl/strings/string_view.cc",
     "abseil-cpp/absl/strings/string_view.h",
     "abseil-cpp/absl/strings/strip.h",
     "abseil-cpp/absl/strings/substitute.cc",

@@ -192,7 +192,10 @@ std::string GetTimeFmt(const std::string& fmt) {
 #if PERFETTO_BUILDFLAG(PERFETTO_OS_WIN)
   PERFETTO_CHECK(localtime_s(&local_tm, &raw_time) == 0);
 #else
+#if !PERFETTO_BUILDFLAG(PERFETTO_OS_WASM_WASI)
+  // WASI has no timezones: wasi-libc declares tzset() but doesn't define it.
   tzset();
+#endif
   PERFETTO_CHECK(localtime_r(&raw_time, &local_tm) != nullptr);
 #endif
   char buf[128];

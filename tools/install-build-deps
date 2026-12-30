@@ -197,7 +197,7 @@ BUILD_DEPS_HOST = [
     Dependency(
         'buildtools/abseil-cpp',
         'https://chromium.googlesource.com/external/github.com/abseil/abseil-cpp.git',
-        '76bb24329e8bf5f39704eb10d21b9a80befa7c81',  # 20250512.1
+        '255c84dadd029fd8ad25c5efb5933e47beaa00c7',  # 20260107.1
         'all',
         'all'),
 
@@ -459,6 +459,21 @@ UI_DEPS = [
         'buildtools/linux64/emsdk.tgz',
         'https://storage.googleapis.com/perfetto/emscripten-5.0.3-linux.tgz',
         '0096c64fc528b35c14a370459f35e09dab1773af8aa63d4540fea60441623dc1',
+        'linux', 'x64'),
+    Dependency(
+        'buildtools/mac/wasi-sdk.tgz',
+        'https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-arm64-macos.tar.gz',
+        '9c59398106b417f8f14913380fdf0097a8cc0ff4af9eb3ce0065a859e88d49e9',
+        'darwin', 'arm64'),
+    Dependency(
+        'buildtools/mac/wasi-sdk.tgz',
+        'https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-macos.tar.gz',
+        '87d27fa8adc68dee59bfbf2e22a6d34ef717c34d6bf1d8af2a56fc929d9ce0eb',
+        'darwin', 'x64'),
+    Dependency(
+        'buildtools/linux64/wasi-sdk.tgz',
+        'https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz',
+        'b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4',
         'linux', 'x64'),
     Dependency(
         'buildtools/catapult_trace_viewer.tgz',

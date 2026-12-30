@@ -14,8 +14,11 @@
 
 wasm_toolchain = "//gn/standalone/toolchain:wasm"
 wasm_memory64_toolchain = "//gn/standalone/toolchain:wasm_memory64"
+wasi_toolchain = "//gn/standalone/toolchain:wasi"
 
-is_wasm = current_toolchain == wasm_toolchain ||
-          current_toolchain == wasm_memory64_toolchain
+is_wasm_emscripten = current_toolchain == wasm_toolchain ||
+                     current_toolchain == wasm_memory64_toolchain
+is_wasi = current_toolchain == wasi_toolchain
+is_wasm = is_wasm_emscripten || is_wasi
 is_wasm_memory32 = current_toolchain == wasm_toolchain
 is_wasm_memory64 = current_toolchain == wasm_memory64_toolchain

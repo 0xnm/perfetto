@@ -67,6 +67,8 @@ Unreleased:
      They now match SQLite.
    * Added import of the memcg values recorded by the `linux.cgroup` data
      source, as counter tracks per cgroup.
+   * Added the `trace_processor_wasi` GN target, which builds trace processor
+     as a standalone Wasm module for WASI runtimes such as wasmtime.
   UI:
    * Changed the embedder API for branding: `Embedder.brandingBadge` moved to
      `Embedder.branding.badge`. `Embedder.branding` can also replace the
